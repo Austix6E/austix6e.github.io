@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1014">
+    <meta name="description" content="Generate and export audio test tones and frequency or amplitude sweeps.">
+    <title>Test Tone Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="../../index.html" aria-label="Austix6E home">
+                <span class="brand-mark" aria-hidden="true">∿</span>
+                <span>AUSTIX<span class="brand-muted"> / AUDIO TOOLS</span></span>
+            </a>
+            <span class="status-pill"><span class="status-dot"></span> LOCAL AUDIO ENGINE</span>
+        </header>
+
+        <section class="intro">
+            <p class="eyebrow">SIGNAL WORKBENCH <span>01 / 01</span></p>
+            <h1>Test tone <span>generator</span></h1>
+            <p class="intro-copy">Build a precise reference tone or sweep. Preview the signal, then export it for your next test.</p>
+        </section>
+
+        <section class="workspace" aria-label="Test tone generator">
+            <div class="controls-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">01 — CONFIGURE</p>
+                        <h2>Signal settings</h2>
+                    </div>
+                    <span class="step-number">A</span>
+                </div>
+
+                <div class="mode-switch" role="group" aria-label="Signal type">
+                    <button class="mode-button active" id="toneMode" type="button" aria-pressed="true">Steady tone</button>
+                    <button class="mode-button" id="sweepMode" type="button" aria-pressed="false">Frequency / amp sweep</button>
+                </div>
+
+                <div id="toneFields" class="field-stack">
+                    <div class="field">
+                        <label for="frequency">Frequency <span>Hz</span></label>
+                        <div class="input-wrap"><input id="frequency" type="number" min="1" max="48000" step="1" value="1000"><span>Hz</span></div>
+                    </div>
+                    <div class="field">
+                        <label for="amplitude">Amplitude <span>dBFS</span></label>
+                        <div class="input-wrap"><input id="amplitude" type="number" min="-96" max="0" step="0.1" value="-12"><span>dBFS</span></div>
+                    </div>
+                </div>
+
+                <div id="sweepFields" class="field-stack" hidden>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="startFrequency">Start frequency</label>
+                            <div class="input-wrap"><input id="startFrequency" type="number" min="1" max="48000" step="1" value="100"><span>Hz</span></div>
+                        </div>
+                        <div class="field">
+                            <label for="stopFrequency">Stop frequency</label>
+                            <div class="input-wrap"><input id="stopFrequency" type="number" min="1" max="48000" step="1" value="10000"><span>Hz</span></div>
+                        </div>
+                        <div class="field">
+                            <label for="startAmplitude">Start amplitude</label>
+                            <div class="input-wrap"><input id="startAmplitude" type="number" min="-96" max="0" step="0.1" value="-36"><span>dBFS</span></div>
+                        </div>
+                        <div class="field">
+                            <label for="stopAmplitude">Stop amplitude</label>
+                            <div class="input-wrap"><input id="stopAmplitude" type="number" min="-96" max="0" step="0.1" value="-12"><span>dBFS</span></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="sweepDuration">One sweep takes <span>seconds</span></label>
+                        <div class="input-wrap"><input id="sweepDuration" type="number" min="0.1" max="120" step="0.1" value="2"><span>sec</span></div>
+                    </div>
+                    <div class="sweep-options" role="group" aria-label="Reverse sweep direction">
+                        <label class="sweep-option">
+                            <input id="reverseFrequency" type="checkbox">
+                            <span>Reverse frequency on odd-numbered sweeps</span>
+                        </label>
+                        <label class="sweep-option">
+                            <input id="reverseAmplitude" type="checkbox">
+                            <span>Reverse amplitude on odd-numbered sweeps</span>
+                        </label>
+                    </div>
+                    <p class="field-hint">Frequency changes linearly and amplitude sweeps in dBFS. The sweep repeats until the file ends.</p>
+                </div>
+
+                <div class="field">
+                    <label for="duration">File duration <span>seconds</span></label>
+                    <div class="input-wrap"><input id="duration" type="number" min="0.1" step="0.1" value="5"><span>sec</span></div>
+                </div>
+                <p id="durationWarning" class="duration-warning" hidden></p>
+
+                <div class="field">
+                    <label for="sampleRate">Sample rate</label>
+                    <div class="select-wrap">
+                        <select id="sampleRate">
+                            <option value="44100">44,100 Hz</option>
+                            <option value="48000" selected>48,000 Hz</option>
+                            <option value="88200">88,200 Hz</option>
+                            <option value="96000">96,000 Hz</option>
+                        </select>
+                        <span class="select-caret" aria-hidden="true">⌄</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="wavBitDepth">WAV PCM bit depth</label>
+                    <div class="select-wrap">
+                        <select id="wavBitDepth">
+                            <option value="16" selected>16-bit signed PCM</option>
+                            <option value="24">24-bit signed PCM</option>
+                        </select>
+                        <span class="select-caret" aria-hidden="true">⌄</span>
+                    </div>
+                </div>
+                <p class="field-hint setting-hint">This setting applies to WAV exports; MP3 is encoded at 192 kbps.</p>
+                <p class="field-hint setting-hint">MP3 output uses up to 48 kHz; frequencies above 24 kHz require WAV.</p>
+
+                <div class="rule"></div>
+                <div class="action-row">
+                    <button class="button button-secondary" id="playButton" type="button"><span class="play-icon" aria-hidden="true">▶</span> Play preview</button>
+                    <button class="button button-stop" id="stopButton" type="button" disabled><span aria-hidden="true">■</span> Stop</button>
+                </div>
+                <p class="privacy-note"><span aria-hidden="true">◉</span> Audio is generated in your browser. Nothing is uploaded.</p>
+            </div>
+
+            <div class="visual-panel">
+                <div class="panel-heading visual-heading">
+                    <div>
+                        <p class="eyebrow">02 — PREVIEW</p>
+                        <h2>Waveform</h2>
+                    </div>
+                    <span class="live-label"><span class="status-dot"></span> LIVE</span>
+                </div>
+                <div class="wave-view-row">
+                    <span class="view-label">DISPLAY</span>
+                    <div class="wave-view-switch" role="group" aria-label="Waveform display">
+                        <button class="wave-view-button active" id="cyclesView" type="button" aria-pressed="true">Cycle detail</button>
+                        <button class="wave-view-button" id="fullView" type="button" aria-pressed="false">Full signal</button>
+                    </div>
+                </div>
+                <p id="fullSignalWarning" class="wave-warning" role="note" hidden>When cycles are too dense to resolve, this view shows an amplitude-envelope approximation instead of individual cycles, so phase and fine waveform detail may differ from the output.</p>
+                <div class="wave-card">
+                    <div class="wave-meta"><span id="waveLabel">SINE WAVE</span><span id="waveDuration">5.0 SEC</span></div>
+                    <canvas id="waveform" aria-label="Waveform preview of the current signal"></canvas>
+                    <div class="wave-axis"><span>0</span><span id="axisMid">2.5</span><span id="axisEnd">5.0 sec</span></div>
+                    <div class="wave-legend"><span class="legend-line"></span> AMPLITUDE <span class="legend-db" id="waveDb">−12 dBFS</span></div>
+                </div>
+                <div class="signal-summary">
+                    <div><span class="summary-label">SIGNAL</span><strong id="summarySignal">1,000 Hz sine</strong></div>
+                    <div><span class="summary-label" id="summaryLevelLabel">PEAK LEVEL</span><strong id="summaryLevel">−12 dBFS</strong></div>
+                    <div><span class="summary-label">FILE LENGTH</span><strong id="summaryLength">5.0 sec</strong></div>
+                </div>
+
+                <div class="export-heading">
+                    <div>
+                        <p class="eyebrow">03 — EXPORT</p>
+                        <h2>Download audio</h2>
+                    </div>
+                    <span class="step-number">B</span>
+                </div>
+                <div class="export-options">
+                    <button class="export-card" id="wavButton" type="button">
+                        <span class="file-icon">WAV</span>
+                        <span class="export-copy"><strong id="wavExportTitle">WAV · 16-bit signed PCM</strong><small>Uncompressed · little-endian</small></span>
+                        <span class="download-icon" aria-hidden="true">↓</span>
+                    </button>
+                    <button class="export-card" id="mp3Button" type="button">
+                        <span class="file-icon mp3-icon">MP3</span>
+                        <span class="export-copy"><strong>MP3 · 192 kbps</strong><small>Compressed · smaller file</small></span>
+                        <span class="download-icon" aria-hidden="true">↓</span>
+                    </button>
+                </div>
+                <div id="saveProgress" class="save-progress" hidden aria-live="polite">
+                    <div class="save-progress-label"><span id="saveProgressText">Generating audio…</span><span id="saveProgressPercent">0%</span></div>
+                    <progress id="saveProgressBar" max="100" value="0">0%</progress>
+                </div>
+                <p id="message" class="message" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+        <footer><span>TEST TONE GENERATOR</span><span>THIS WAS VIBE CODED, I'M SORRY</span></footer>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

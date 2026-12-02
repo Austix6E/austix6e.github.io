@@ -63,7 +63,11 @@ var a1t = document.getElementById("A1T");
 var a2t = document.getElementById("A2T");
 var srt = document.getElementById("SRT");
 
+s = 1;
+
 function FG_CalculateAllpass(f, q, sr, order){
+    
+    s = 1;
     
     w = (2*3.1415926*f)/sr;
     
@@ -104,6 +108,8 @@ function FG_CalculateAllpass(f, q, sr, order){
 
 function FG_CalculateHighPass(f, q, sr){
     
+    s = 1;
+    
     w = (2 * 3.1415926 * f/sr);
     a = Math.sin(w)/(2*q);
     cw = Math.cos(w);
@@ -127,6 +133,8 @@ function FG_CalculateHighPass(f, q, sr){
 
 function FG_CalculateHighShelf(f,a,q,sr){
     
+    s = 1;
+    
     w = (2*3.1415926*f/sr);
     am = Math.pow(10,a/40);
     a = ((Math.sin(w)/2)*Math.sqrt((am+(1/am))*((1/q) - 1) + 2)) * Math.sqrt(am) * 2;//
@@ -138,6 +146,31 @@ function FG_CalculateHighShelf(f,a,q,sr){
     b0 = ((am + 1) + (am - 1) * cw + a) *am;
     b1 = ((am - 1) + (am + 1) * cw) * -2 *am;
     b2 = ((am + 1) + (am - 1) * cw - a) *am;
+      
+    // a0 =  ((am + 1) + (am - 1) * cw + a);
+    // a1 = ((am - 1) + (am + 1) * cw) * -2;
+    // a2 = ((am + 1) + (am - 1) * cw - a);
+    // b0 = ((am + 1) - (am - 1) * cw + a) *am;
+    // b1 = ((am - 1) - (am + 1) * cw) * 2 *am;
+    // b2 = ((am + 1) - (am - 1) * cw - a) *am;
+    
+    //s = Math.max(1.0,(Math.abs(b1)/2.0));
+    
+    a1 = a1 / a0;
+    a2 = a2 / a0;
+    b0 = b0 / a0;
+    b1 = b1 / a0;
+    b2 = b2 / a0;
+    a0 = 1;
+    
+    // a0 = a0/s;
+    // a1 = a1/s;
+    // a2 = a2/s;
+   // b0 = b0/s;
+   // b1 = b1/s;
+    //b2 = b2/s;
+    
+    
     
     // a0 = ((am + 1) - (am - 1) * cw + a);
     // a1 = (am - 1)*2 - (am + 1) * cw;
@@ -153,17 +186,15 @@ function FG_CalculateHighShelf(f,a,q,sr){
     // b1 = ((am - 1) - (am + 1) * cw) * 2 *am;
     // b2 = ((am + 1) - (am - 1) * cw - a) *am;
     
-    a1 = a1 / a0;
-    a2 = a2 / a0;
-    b0 = b0 / a0;
-    b1 = b1 / a0;
-    b2 = b2 / a0;
-    a0 = 1;
+    
+    
     
     return {a0: a0, a1: a1, a2: a2, b0: b0, b1: b1, b2: b2};
 }
 
 function FG_CalculatePeakingBiquad(f, a, q, sr){
+    
+    s = 1;
     
     /*
     //printf("BQ: Q %f\tF %f\tA %f\t%f\t%f\t%f\t%f\t%f\t%f \n" ,bq->q,bq->frequency,bq->amplitude,bq->b0,bq->b1,bq->b2,bq->a0,bq->a1,bq->a2);
@@ -191,6 +222,8 @@ function FG_CalculatePeakingBiquad(f, a, q, sr){
 }
 
 function FG_CalculateNotchBiquad(f,a,q,sr){
+    
+    s = 1;
     
     w0 = (2 * 3.14159265359 * f)/sr;
 
